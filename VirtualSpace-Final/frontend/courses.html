@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Space — Courses</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --card: #1a1a24; --border: #2a2a3a;
+      --accent: #6c63ff; --accent2: #ff6b9d; --accent3: #43e97b;
+      --text: #f0f0f8; --muted: #7a7a9a;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+    nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-link {
+      padding: 8px 16px; border-radius: 8px; color: var(--muted);
+      font-size: 14px; font-weight: 500; transition: all 0.2s;
+      cursor: pointer; border: none; background: none; font-family: 'DM Sans', sans-serif;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--card); color: var(--text); }
+    .logout-btn {
+      padding: 8px 16px; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; cursor: pointer; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .logout-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+    .page-subtitle { color: var(--muted); margin-bottom: 32px; }
+
+    .courses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .course-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; transition: all 0.2s; animation: fadeIn 0.3s ease; cursor: pointer;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .course-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .course-banner {
+      height: 100px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px;
+    }
+    .course-body { padding: 20px; }
+    .course-level {
+      font-size: 11px; padding: 3px 10px; border-radius: 20px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+      display: inline-block; margin-bottom: 10px;
+    }
+    .level-beginner { background: rgba(67,233,123,0.15); color: var(--accent3); }
+    .level-intermediate { background: rgba(108,99,255,0.15); color: var(--accent); }
+    .level-advanced { background: rgba(255,107,157,0.15); color: var(--accent2); }
+    .course-title { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .course-teacher { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .course-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .course-footer { display: flex; align-items: center; justify-content: space-between; }
+    .enrolled-count { font-size: 12px; color: var(--muted); }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 4px; background: var(--border); border-radius: 4px; margin: 10px 0;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3));
+      border-radius: 4px; transition: width 0.5s ease;
+    }
+
+    .enroll-btn {
+      padding: 8px 18px; border-radius: 8px; font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .enroll-btn.not-enrolled { background: var(--accent); color: white; }
+    .enroll-btn.not-enrolled:hover { background: #5a52e0; }
+    .enroll-btn.enrolled { background: rgba(67,233,123,0.15); color: var(--accent3); cursor: default; }
+
+    .section-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; margin: 40px 0 20px; }
+
+    .empty-state { text-align: center; padding: 80px 20px; color: var(--muted); }
+    .empty-state .emoji { font-size: 60px; margin-bottom: 16px; }
+    .loading-text { text-align: center; padding: 40px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo">Virtual<span>Space</span></div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="window.location.href='/dashboard/'">🏠 Feed</button>
+    <button class="nav-link" onclick="window.location.href='/projects/'">💡 Projects</button>
+    <button class="nav-link active">📚 Courses</button>
+    <button class="nav-link" onclick="window.location.href='/jobs/'">💼 Jobs</button>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<div class="main">
+  <div class="page-title">📚 Courses</div>
+  <p class="page-subtitle">Learn new skills and track your progress</p>
+
+  <div class="section-title">My Enrolled Courses</div>
+  <div id="enrolled-container" class="courses-grid">
+    <div class="loading-text">Loading...</div>
+  </div>
+
+  <div class="section-title">All Courses</div>
+  <div id="courses-container" class="courses-grid">
+    <div class="loading-text">Loading courses...</div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000/api';
+  const token = localStorage.getItem('access');
+  if (!token) window.location.href = 'index.html';
+  const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
+  function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+  const levelEmoji = { beginner: '🌱', intermediate: '🚀', advanced: '🔥' };
+
+  async function loadEnrolled() {
+    try {
+      const res = await fetch(`${API}/courses/me/enrolled/`, { headers });
+      const data = await res.json();
+      const container = document.getElementById('enrolled-container');
+      if (!data.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="emoji">📖</div><p>No courses enrolled yet. Browse below!</p></div>`;
+        return;
+      }
+      container.innerHTML = data.map(e => `
+        <div class="course-card">
+          <div class="course-banner">${levelEmoji['beginner']}</div>
+          <div class="course-body">
+            <div class="course-title">${e.course_title}</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${e.progress}%"></div></div>
+            <div style="font-size:12px;color:var(--muted)">${e.progress}% complete ${e.completed_at ? '✅ Completed!' : ''}</div>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {}
+  }
+
+  async function loadCourses() {
+    try {
+      const res = await fetch(`${API}/courses/`, { headers });
+      const data = await res.json();
+      const container = document.getElementById('courses-container');
+      if (!data.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="emoji">📚</div><p>No courses available yet.</p></div>`;
+        return;
+      }
+      container.innerHTML = data.map(c => `
+        <div class="course-card">
+          <div class="course-banner">${levelEmoji[c.level] || '📚'}</div>
+          <div class="course-body">
+            <span class="course-level level-${c.level}">${c.level}</span>
+            <div class="course-title">${c.title}</div>
+            <div class="course-teacher">by ${c.teacher_name}</div>
+            <div class="course-desc">${c.description}</div>
+            <div class="course-footer">
+              <span class="enrolled-count">👥 ${c.enrolled_count} enrolled</span>
+              <button class="enroll-btn ${c.is_enrolled ? 'enrolled' : 'not-enrolled'}"
+                onclick="${c.is_enrolled ? '' : `enroll(${c.id}, this)`}">
+                ${c.is_enrolled ? 'Enrolled ✓' : 'Enroll Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      document.getElementById('courses-container').innerHTML = `<div class="loading-text">Could not load courses.</div>`;
+    }
+  }
+
+  async function enroll(courseId, btn) {
+    try {
+      const res = await fetch(`${API}/courses/${courseId}/enroll/`, { method: 'POST', headers });
+      if (res.ok) {
+        btn.textContent = 'Enrolled ✓';
+        btn.className = 'enroll-btn enrolled';
+        btn.onclick = null;
+        loadEnrolled();
+      }
+    } catch(e) {}
+  }
+
+  loadEnrolled();
+  loadCourses();
+</script>
+</body>
+</html>

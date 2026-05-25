@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Space</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blue:#0a66c2;--blue-dark:#004182;--blue-light:#e8f0fe;
+      --bg:#f3f2ef;--white:#fff;--text:#191919;--muted:#666;
+      --border:#e0dcd7;--card-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.08);
+    }
+    body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh}
+    nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .nav-logo{font-size:26px;font-weight:700;color:var(--blue);letter-spacing:-1px}
+    .nav-right{display:flex;align-items:center;gap:8px}
+    .nav-btn{padding:8px 20px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+    .nav-btn-outline{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+    .nav-btn-outline:hover{background:var(--blue-light)}
+    .nav-btn-fill{background:var(--blue);border:none;color:#fff}
+    .nav-btn-fill:hover{background:var(--blue-dark)}
+    .hero{max-width:1128px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1fr 400px;gap:64px;align-items:center}
+    .hero-text h1{font-size:clamp(28px,4vw,52px);font-weight:300;color:#8c6c3e;line-height:1.2;margin-bottom:24px;font-style:italic}
+    .hero-text h1 strong{font-weight:600;font-style:normal;color:#8c6c3e}
+    .auth-card{background:var(--white);border-radius:8px;box-shadow:var(--card-shadow);padding:24px}
+    .card-title{font-size:20px;font-weight:600;margin-bottom:20px;color:var(--text)}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+    .form-group input,.form-group select{width:100%;padding:12px 14px;border:1.5px solid #c0bdb8;border-radius:4px;font-family:'Inter',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border-color .2s;background:var(--white)}
+    .form-group input:focus,.form-group select:focus{border-color:var(--blue)}
+    .btn-signin{width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:24px;font-family:'Inter',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:4px}
+    .btn-signin:hover{background:var(--blue-dark)}
+    .btn-signin:disabled{background:#c0bdb8;cursor:not-allowed}
+    .divider{display:flex;align-items:center;gap:12px;margin:16px 0}
+    .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+    .divider span{font-size:13px;color:var(--muted)}
+    .toggle-link{text-align:center;margin-top:12px;font-size:14px;color:var(--muted)}
+    .toggle-link a{color:var(--blue);font-weight:600;text-decoration:none;cursor:pointer}
+    .toggle-link a:hover{text-decoration:underline}
+    .error-msg{background:#fff0f0;border:1px solid #ffcccc;color:#cc0000;padding:10px 14px;border-radius:4px;font-size:13px;margin-bottom:14px;display:none}
+    .success-msg{background:#e8f5e9;border:1px solid #a5d6a7;color:#2e7d32;padding:10px 14px;border-radius:4px;font-size:13px;margin-bottom:14px;display:none}
+    .forgot-link{text-align:right;margin-top:6px;font-size:13px}
+    .forgot-link a{color:var(--blue);cursor:pointer;text-decoration:none}
+    .forgot-link a:hover{text-decoration:underline}
+    footer{text-align:center;padding:24px;font-size:12px;color:var(--muted);border-top:1px solid var(--border);background:var(--white);margin-top:48px}
+    footer a{color:var(--muted);text-decoration:none;margin:0 8px}
+    footer a:hover{text-decoration:underline;color:var(--blue)}
+    @media(max-width:768px){.hero{grid-template-columns:1fr}.hero-text{display:none}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">VirtualSpace</div>
+  <div class="nav-right">
+    <button class="nav-btn nav-btn-outline" onclick="switchTab('login')">Sign in</button>
+    <button class="nav-btn nav-btn-fill" onclick="switchTab('register')">Join now</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>Welcome to your <strong>educational</strong> professional community</h1>
+    <p style="font-size:16px;color:var(--muted);line-height:1.6">Connect with students and teachers. Showcase your projects. Find internships. Grow your skills.</p>
+  </div>
+
+  <div>
+    <div class="auth-card">
+      <div id="error-msg" class="error-msg"></div>
+      <div id="success-msg" class="success-msg"></div>
+
+      <!-- ── LOGIN ── -->
+      <div id="login-form">
+        <div class="card-title">Sign in</div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Username"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Password"/>
+          <div class="forgot-link"><a onclick="switchTab('forgot')">Forgot password?</a></div>
+        </div>
+        <button class="btn-signin" onclick="handleLogin()">Sign in</button>
+        <div class="divider"><span>or</span></div>
+        <div class="toggle-link">New to VirtualSpace? <a onclick="switchTab('register')">Join now</a></div>
+      </div>
+
+      <!-- ── REGISTER ── -->
+      <div id="register-form" style="display:none">
+        <div class="card-title">Join VirtualSpace</div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="reg-username" placeholder="Choose a username"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="Email address"/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="reg-password" placeholder="Min 8 characters"/>
+        </div>
+        <div class="form-group">
+          <label>I am a</label>
+          <select id="reg-role">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+        <button class="btn-signin" onclick="handleRegister()">Agree & Join</button>
+        <div class="toggle-link" style="margin-top:12px">Already on VirtualSpace? <a onclick="switchTab('login')">Sign in</a></div>
+      </div>
+
+      <!-- ── FORGOT PASSWORD ── -->
+      <div id="forgot-form" style="display:none">
+        <div class="card-title">Reset Password</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6">Enter your registered email address. We'll send you a link to reset your password.</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="forgot-email" placeholder="Your registered email"/>
+        </div>
+        <button class="btn-signin" id="forgot-btn" onclick="handleForgotPassword()">Send Reset Link</button>
+        <div class="toggle-link" style="margin-top:12px"><a onclick="switchTab('login')">← Back to Sign in</a></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>
+    <a href="#">About</a><a href="#">Help</a><a href="#">Privacy</a><a href="#">Terms</a>
+  </div>
+  <div style="margin-top:8px">VirtualSpace © 2026 — Educational Professional Network</div>
+</footer>
+
+<script>
+  const API = '/api';
+  if(localStorage.getItem('access')) window.location.href = '/dashboard/';
+
+  function switchTab(tab) {
+    document.getElementById('login-form').style.display    = tab === 'login'    ? 'block' : 'none';
+    document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('forgot-form').style.display   = tab === 'forgot'   ? 'block' : 'none';
+    clearMsgs();
+  }
+
+  function showError(m)  { const e=document.getElementById('error-msg');   e.textContent=m; e.style.display='block';  document.getElementById('success-msg').style.display='none'; }
+  function showSuccess(m){ const e=document.getElementById('success-msg'); e.textContent=m; e.style.display='block';  document.getElementById('error-msg').style.display='none'; }
+  function clearMsgs()   { document.getElementById('error-msg').style.display='none'; document.getElementById('success-msg').style.display='none'; }
+
+  // ── Login ────────────────────────────────────────────────────────────────
+  async function handleLogin() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value.trim();
+    if(!username || !password) return showError('Please fill in all fields.');
+    try {
+      const res  = await fetch(`${API}/auth/login/`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, password}) });
+      const data = await res.json();
+      if(res.ok) {
+        localStorage.setItem('access', data.access);
+        localStorage.setItem('refresh', data.refresh);
+        localStorage.setItem('username', username);
+        showSuccess('Signing in...');
+        setTimeout(() => window.location.href = '/dashboard/', 800);
+      } else {
+        showError(data.detail || 'Invalid username or password.');
+      }
+    } catch(e) { showError('Cannot connect. Is Django server running?'); }
+  }
+
+  // ── Register ─────────────────────────────────────────────────────────────
+  async function handleRegister() {
+    const username = document.getElementById('reg-username').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value.trim();
+    const role     = document.getElementById('reg-role').value;
+    if(!username || !email || !password) return showError('Please fill in all fields.');
+    if(password.length < 8) return showError('Password must be at least 8 characters.');
+    try {
+      const res  = await fetch(`${API}/users/register/`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username, email, password, role}) });
+      const data = await res.json();
+      if(res.ok) { showSuccess('Account created! Please sign in.'); setTimeout(() => switchTab('login'), 1500); }
+      else showError(Object.values(data).flat().join(' ') || 'Registration failed.');
+    } catch(e) { showError('Cannot connect. Is Django server running?'); }
+  }
+
+  // ── Forgot Password ───────────────────────────────────────────────────────
+  async function handleForgotPassword() {
+    const email = document.getElementById('forgot-email').value.trim();
+    if(!email) return showError('Please enter your email address.');
+    const btn = document.getElementById('forgot-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      const res  = await fetch(`${API}/users/forgot-password/`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email}) });
+      const data = await res.json();
+      showSuccess(data.detail || 'Reset link sent! Check your email inbox (and spam folder).');
+      document.getElementById('forgot-email').value = '';
+    } catch(e) {
+      showError('Cannot connect. Is Django server running?');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Reset Link';
+    }
+  }
+
+  // ── Enter key handler ─────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Enter') return;
+    if(document.getElementById('login-form').style.display !== 'none')    handleLogin();
+    else if(document.getElementById('register-form').style.display !== 'none') handleRegister();
+    else if(document.getElementById('forgot-form').style.display !== 'none')   handleForgotPassword();
+  });
+</script>
+</body>
+</html>

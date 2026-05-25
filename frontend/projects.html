@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Space — Projects</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f; --surface: #13131a; --card: #1a1a24; --border: #2a2a3a;
+      --accent: #6c63ff; --accent2: #ff6b9d; --accent3: #43e97b;
+      --text: #f0f0f8; --muted: #7a7a9a;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+    nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+      height: 64px; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-link {
+      padding: 8px 16px; border-radius: 8px; color: var(--muted);
+      text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: all 0.2s; cursor: pointer; border: none;
+      background: none; font-family: 'DM Sans', sans-serif;
+    }
+    .nav-link:hover, .nav-link.active { background: var(--card); color: var(--text); }
+    .logout-btn {
+      padding: 8px 16px; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; cursor: pointer; font-size: 13px;
+      font-family: 'DM Sans', sans-serif; transition: all 0.2s;
+    }
+    .logout-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; }
+    .page-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; }
+    .btn-primary {
+      padding: 12px 24px; background: var(--accent); color: white;
+      border: none; border-radius: 10px; font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary:hover { background: #5a52e0; transform: translateY(-1px); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 200; display: none;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px; width: 100%; max-width: 520px;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, textarea {
+      width: 100%; padding: 12px 16px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 100px; }
+    .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+    .btn-cancel {
+      flex: 1; padding: 12px; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; transition: all 0.2s;
+    }
+    .btn-cancel:hover { border-color: var(--text); color: var(--text); }
+    .btn-submit {
+      flex: 2; padding: 12px; background: var(--accent); color: white;
+      border: none; border-radius: 10px; font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-submit:hover { background: #5a52e0; }
+
+    /* Project grid */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+    .project-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; transition: all 0.2s; animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .project-owner { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .project-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .project-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .tech-stack { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tech-tag {
+      font-size: 11px; padding: 4px 10px;
+      background: rgba(108,99,255,0.15); color: var(--accent);
+      border-radius: 20px; font-weight: 500;
+    }
+    .project-footer { display: flex; align-items: center; justify-content: space-between; }
+    .like-btn {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: none; color: var(--muted);
+      font-size: 13px; cursor: pointer; padding: 6px 10px;
+      border-radius: 8px; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .like-btn:hover { background: var(--surface); color: var(--accent2); }
+    .like-btn.liked { color: var(--accent2); }
+    .project-links { display: flex; gap: 8px; }
+    .proj-link {
+      font-size: 12px; padding: 5px 12px; border: 1px solid var(--border);
+      border-radius: 6px; color: var(--muted); text-decoration: none;
+      transition: all 0.2s;
+    }
+    .proj-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    .empty-state { text-align: center; padding: 80px 20px; color: var(--muted); }
+    .empty-state .emoji { font-size: 60px; margin-bottom: 16px; }
+    .empty-state p { font-size: 16px; }
+    .loading-text { text-align: center; padding: 40px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo">Virtual<span>Space</span></div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="window.location.href='/dashboard/'">🏠 Feed</button>
+    <button class="nav-link active">💡 Projects</button>
+    <button class="nav-link" onclick="window.location.href='/courses/'">📚 Courses</button>
+    <button class="nav-link" onclick="window.location.href='/jobs/'">💼 Jobs</button>
+  </div>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</nav>
+
+<div class="main">
+  <div class="page-header">
+    <div class="page-title">💡 Projects</div>
+    <button class="btn-primary" onclick="openModal()">+ Add Project</button>
+  </div>
+  <div id="projects-container" class="projects-grid">
+    <div class="loading-text">Loading projects...</div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Add New Project 💡</div>
+    <div class="form-group">
+      <label>Project Title</label>
+      <input type="text" id="proj-title" placeholder="My Awesome Project"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="proj-desc" placeholder="What does your project do?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Tech Stack (comma separated)</label>
+      <input type="text" id="proj-tech" placeholder="Python, Django, SQLite"/>
+    </div>
+    <div class="form-group">
+      <label>GitHub URL (optional)</label>
+      <input type="url" id="proj-repo" placeholder="https://github.com/..."/>
+    </div>
+    <div class="form-group">
+      <label>Live URL (optional)</label>
+      <input type="url" id="proj-live" placeholder="https://myproject.com"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="createProject()">Create Project →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '/api';
+  const token = localStorage.getItem('access');
+  if (!token) window.location.href = '/';
+  const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+
+  async function logout() { 
+    try {
+      await fetch(`${API}/users/logout/`,{method:'POST',headers});
+    } catch(e) {
+      console.error('Logout error:', e);
+    }
+    localStorage.clear(); 
+    window.location.href = '/'; 
+  }
+  function openModal() { document.getElementById('modal').classList.add('open'); }
+  function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+  async function loadProjects() {
+    try {
+      const res = await fetch(`${API}/projects/`, { headers });
+      const data = await res.json();
+      const container = document.getElementById('projects-container');
+      container.className = 'projects-grid';
+
+      if (!data.length) {
+        container.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="emoji">💡</div><p>No projects yet. Be the first to showcase your work!</p></div>`;
+        return;
+      }
+
+      container.innerHTML = data.map(p => `
+        <div class="project-card">
+          <div class="project-owner">by ${p.owner}</div>
+          <div class="project-title">${p.title}</div>
+          <div class="project-desc">${p.description}</div>
+          <div class="tech-stack">
+            ${(p.tech_stack || []).map(t => `<span class="tech-tag">${t}</span>`).join('')}
+          </div>
+          <div class="project-footer">
+            <button class="like-btn ${p.is_liked ? 'liked' : ''}" onclick="toggleLike(${p.id}, this)">
+              ❤️ ${p.like_count} likes
+            </button>
+            <div class="project-links">
+              ${p.repo_url ? `<a class="proj-link" href="${p.repo_url}" target="_blank">GitHub</a>` : ''}
+              ${p.live_url ? `<a class="proj-link" href="${p.live_url}" target="_blank">Live</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      document.getElementById('projects-container').innerHTML = `<div class="loading-text">Could not load projects.</div>`;
+    }
+  }
+
+  async function createProject() {
+    const title = document.getElementById('proj-title').value.trim();
+    const description = document.getElementById('proj-desc').value.trim();
+    const techRaw = document.getElementById('proj-tech').value.trim();
+    const repo_url = document.getElementById('proj-repo').value.trim();
+    const live_url = document.getElementById('proj-live').value.trim();
+    if (!title || !description) return alert('Title and description are required!');
+
+    const tech_stack = techRaw ? techRaw.split(',').map(t => t.trim()) : [];
+    try {
+      const res = await fetch(`${API}/projects/`, {
+        method: 'POST', headers,
+        body: JSON.stringify({ title, description, tech_stack, repo_url, live_url, is_public: true })
+      });
+      if (res.ok) { closeModal(); loadProjects(); }
+      else { const d = await res.json(); alert(JSON.stringify(d)); }
+    } catch(e) { alert('Error creating project'); }
+  }
+
+  async function toggleLike(projectId, btn) {
+    try {
+      const res = await fetch(`${API}/projects/${projectId}/like/`, { method: 'POST', headers });
+      const data = await res.json();
+      btn.classList.toggle('liked', data.liked);
+      btn.textContent = `❤️ ${data.like_count} likes`;
+    } catch(e) {}
+  }
+
+  loadProjects();
+</script>
+</body>
+</html>

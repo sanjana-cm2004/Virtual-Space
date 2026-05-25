@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Space — My Network</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#0a66c2;--blue-dark:#004182;--blue-light:#e8f0fe;--bg:#f3f2ef;--white:#fff;--text:#191919;--muted:#666;--border:#e0dcd7;--shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.06)}
+    body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh}
+
+    nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100}
+    .logo{font-size:22px;font-weight:700;color:var(--blue);letter-spacing:-1px;margin-right:8px;text-decoration:none}
+    .search-box{flex:1;max-width:280px;position:relative}
+    .search-box input{width:100%;padding:8px 12px 8px 36px;background:#eef3f8;border:1px solid transparent;border-radius:4px;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:all .2s}
+    .search-box input:focus{background:var(--white);border-color:var(--blue)}
+    .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)}
+    .nav-items{display:flex;align-items:center;gap:2px;margin-left:auto}
+    .nav-item{display:flex;flex-direction:column;align-items:center;padding:6px 16px;border-radius:4px;cursor:pointer;text-decoration:none;color:var(--muted);font-size:11px;gap:2px;border:none;background:none;font-family:'Inter',sans-serif;transition:all .2s;min-width:70px}
+    .nav-item:hover,.nav-item.active{color:var(--text)}
+    .nav-item.active{border-bottom:2px solid var(--text)}
+    .nav-icon{font-size:20px}
+    .nav-avatar{width:24px;height:24px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600}
+
+    .main{max-width:1000px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:280px 1fr;gap:24px}
+
+    /* Left panel */
+    .left-panel{display:flex;flex-direction:column;gap:8px}
+    .panel-card{background:var(--white);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+    .panel-title{font-size:16px;font-weight:600;padding:16px;border-bottom:1px solid var(--border)}
+    .panel-item{padding:12px 16px;font-size:14px;cursor:pointer;color:var(--muted);display:flex;align-items:center;gap:10px;transition:background .15s}
+    .panel-item:hover{background:var(--bg)}
+    .panel-item.active{color:var(--blue);font-weight:600;background:var(--blue-light)}
+    .panel-count{margin-left:auto;background:var(--blue);color:#fff;font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px}
+
+    /* Right content */
+    .content-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px}
+    .section-title{font-size:16px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+    .section-title span{font-size:12px;color:var(--muted);font-weight:400}
+
+    /* Person cards */
+    .people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+    .person-card{border:1px solid var(--border);border-radius:8px;overflow:hidden;text-align:center;padding-bottom:16px;transition:box-shadow .2s}
+    .person-card:hover{box-shadow:var(--shadow)}
+    .person-banner{height:44px;background:linear-gradient(135deg,#0a66c2,#0084b4)}
+    .person-avatar{width:56px;height:56px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;margin:-28px auto 8px;border:3px solid #fff}
+    .person-name{font-size:14px;font-weight:600;padding:0 12px;margin-bottom:2px}
+    .person-role{font-size:12px;color:var(--muted);padding:0 12px;margin-bottom:12px;min-height:32px}
+    .connect-btn{padding:5px 18px;border:1.5px solid var(--blue);border-radius:14px;color:var(--blue);background:none;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .2s}
+    .connect-btn:hover{background:var(--blue-light)}
+    .connect-btn.sent{border-color:var(--muted);color:var(--muted);cursor:default}
+    .connect-btn.connected{border-color:#057642;color:#057642;cursor:default}
+
+    /* Connection list */
+    .conn-list{display:flex;flex-direction:column;gap:0}
+    .conn-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+    .conn-item:last-child{border-bottom:none}
+    .conn-avatar{width:48px;height:48px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700;flex-shrink:0}
+    .conn-info{flex:1}
+    .conn-name{font-size:14px;font-weight:600}
+    .conn-role{font-size:12px;color:var(--muted);margin-top:2px}
+    .conn-action{padding:5px 14px;border:1.5px solid var(--border);border-radius:14px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:var(--muted);background:none;transition:all .2s}
+    .conn-action:hover{border-color:var(--blue);color:var(--blue)}
+
+    .empty{text-align:center;padding:48px 24px;color:var(--muted)}
+    .empty-icon{font-size:48px;margin-bottom:12px}
+    .empty-title{font-size:16px;font-weight:600;color:var(--text);margin-bottom:8px}
+    .empty-text{font-size:14px}
+    .loading{text-align:center;padding:32px;color:var(--muted);font-size:14px}
+
+    @media(max-width:700px){.main{grid-template-columns:1fr}.left-panel{display:none}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="/dashboard/">Vs</a>
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search"/>
+  </div>
+  <div class="nav-items">
+    <a class="nav-item" href="/dashboard/"><span class="nav-icon">🏠</span>Home</a>
+    <a class="nav-item active" href="/connections/"><span class="nav-icon">👥</span>Network</a>
+    <a class="nav-item" href="/jobs/"><span class="nav-icon">💼</span>Jobs</a>
+    <a class="nav-item" href="/courses/"><span class="nav-icon">📚</span>Learning</a>
+    <a class="nav-item" href="/projects/"><span class="nav-icon">💡</span>Projects</a>
+    <button class="nav-item" onclick="logout()"><span class="nav-avatar" id="nav-av">?</span>Me</button>
+  </div>
+</nav>
+
+<div class="main">
+  <!-- Left panel -->
+  <div class="left-panel">
+    <div class="panel-card">
+      <div class="panel-title">Manage my network</div>
+      <div class="panel-item active" onclick="showTab('connections')" id="tab-connections">
+        👥 Connections <span class="panel-count" id="conn-count">0</span>
+      </div>
+      <div class="panel-item" onclick="showTab('suggestions')" id="tab-suggestions">
+        ➕ People you may know
+      </div>
+    </div>
+  </div>
+
+  <!-- Right content -->
+  <div>
+    <!-- Connections tab -->
+    <div id="section-connections" class="content-card">
+      <div class="section-title">
+        My Connections <span id="conn-subtitle">0 connections</span>
+      </div>
+      <div id="conn-list" class="conn-list">
+        <div class="loading">Loading your connections...</div>
+      </div>
+    </div>
+
+    <!-- Suggestions tab -->
+    <div id="section-suggestions" class="content-card" style="display:none">
+      <div class="section-title">People you may know</div>
+      <div id="suggestions-grid" class="people-grid">
+        <div class="loading">Loading suggestions...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = 'http://127.0.0.1:8000/api';
+  const token = localStorage.getItem('access');
+  const H = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+  if (!token) window.location.href = '/';
+
+  // Set nav avatar
+  const username = localStorage.getItem('username') || '?';
+  document.getElementById('nav-av').textContent = username[0].toUpperCase();
+
+  function logout() { localStorage.clear(); window.location.href = '/'; }
+
+  function showTab(tab) {
+    document.getElementById('section-connections').style.display = tab === 'connections' ? 'block' : 'none';
+    document.getElementById('section-suggestions').style.display = tab === 'suggestions' ? 'block' : 'none';
+    document.getElementById('tab-connections').className = 'panel-item' + (tab === 'connections' ? ' active' : '');
+    document.getElementById('tab-suggestions').className = 'panel-item' + (tab === 'suggestions' ? ' active' : '');
+    if (tab === 'suggestions') loadSuggestions();
+  }
+
+  function avatar(name) {
+    return (name || '?')[0].toUpperCase();
+  }
+
+  // Load my connections
+  async function loadConnections() {
+    try {
+      const res = await fetch(`${API}/connections/`, { headers: H });
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.results || []);
+      const el = document.getElementById('conn-list');
+      document.getElementById('conn-count').textContent = list.length;
+      document.getElementById('conn-subtitle').textContent = list.length + ' connection' + (list.length !== 1 ? 's' : '');
+
+      if (list.length === 0) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">No connections yet</div><div class="empty-text">Connect with people to grow your network</div></div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(c => {
+        const user = c.sender || c.receiver || c;
+        const name = user.full_name || user.username || 'User';
+        const role = user.role || user.bio || 'Virtual Space Member';
+        return `<div class="conn-item">
+          <div class="conn-avatar">${avatar(name)}</div>
+          <div class="conn-info">
+            <div class="conn-name">${name}</div>
+            <div class="conn-role">${role}</div>
+          </div>
+          <button class="conn-action connected">✓ Connected</button>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      document.getElementById('conn-list').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Could not load connections</div></div>`;
+    }
+  }
+
+  // Load suggestions
+  async function loadSuggestions() {
+    const el = document.getElementById('suggestions-grid');
+    el.innerHTML = '<div class="loading">Loading...</div>';
+    try {
+      const res = await fetch(`${API}/connections/suggestions/`, { headers: H });
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : (data.results || []);
+
+      if (list.length === 0) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">🎉</div><div class="empty-title">You know everyone!</div><div class="empty-text">No more suggestions right now.</div></div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(u => {
+        const name = u.full_name || u.username || 'User';
+        const role = u.role || u.bio || 'Virtual Space Member';
+        return `<div class="person-card">
+          <div class="person-banner"></div>
+          <div class="person-avatar">${avatar(name)}</div>
+          <div class="person-name">${name}</div>
+          <div class="person-role">${role}</div>
+          <button class="connect-btn" id="btn-${u.id}" onclick="sendRequest(${u.id})">+ Connect</button>
+        </div>`;
+      }).join('');
+    } catch (e) {
+      el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Could not load suggestions</div></div>`;
+    }
+  }
+
+  async function sendRequest(id) {
+    const btn = document.getElementById('btn-' + id);
+    btn.textContent = '...';
+    try {
+      await fetch(`${API}/connections/request/${id}/`, { method: 'POST', headers: H });
+      btn.textContent = 'Sent ✓';
+      btn.className = 'connect-btn sent';
+    } catch (e) {
+      btn.textContent = '+ Connect';
+    }
+  }
+
+  // Init
+  loadConnections();
+</script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virtual Space — My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--blue:#0a66c2;--blue-dark:#004182;--blue-light:#e8f0fe;--bg:#f3f2ef;--white:#fff;--text:#191919;--muted:#666;--border:#e0dcd7}
+    body{background:var(--bg);font-family:'Inter',sans-serif;color:var(--text);min-height:100vh}
+    nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;height:52px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100}
+    .logo{font-size:22px;font-weight:700;color:var(--blue);letter-spacing:-1px;margin-right:8px;text-decoration:none}
+    .nav-items{display:flex;align-items:center;gap:2px;margin-left:auto}
+    .nav-item{display:flex;flex-direction:column;align-items:center;padding:6px 16px;border-radius:4px;cursor:pointer;text-decoration:none;color:var(--muted);font-size:11px;gap:2px;border:none;background:none;font-family:'Inter',sans-serif;transition:color .2s;min-width:70px}
+    .nav-item:hover{color:var(--text)}
+    .nav-item.active{color:var(--text);border-bottom:2px solid var(--text)}
+    .nav-icon{font-size:20px}
+    .logout-btn{display:flex;flex-direction:column;align-items:center;padding:6px 16px;border-radius:4px;cursor:pointer;font-size:11px;gap:2px;border:none;background:none;font-family:'Inter',sans-serif;color:#cc0000;font-weight:600;transition:background .2s}
+    .logout-btn:hover{background:#fff0f0;border-radius:4px}
+    .main{max-width:800px;margin:32px auto;padding:0 16px}
+    .profile-cover{background:linear-gradient(135deg,#0a66c2,#0084b4);height:160px;border-radius:12px 12px 0 0}
+    .profile-card{background:var(--white);border:1px solid var(--border);border-radius:0 0 12px 12px;padding:0 24px 24px;margin-bottom:16px}
+    .avatar-wrap{position:relative;display:inline-block;margin-top:-50px;margin-bottom:12px}
+    .profile-avatar{width:100px;height:100px;border-radius:50%;background:var(--blue);border:4px solid var(--white);display:flex;align-items:center;justify-content:center;color:#fff;font-size:40px;font-weight:700;overflow:hidden;cursor:pointer}
+    .profile-avatar img{width:100%;height:100%;object-fit:cover}
+    .avatar-edit{position:absolute;bottom:4px;right:4px;background:var(--white);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px}
+    .profile-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+    .profile-info .name{font-size:22px;font-weight:700;margin-bottom:4px}
+    .profile-info .bio{font-size:14px;color:var(--muted);margin-bottom:4px}
+    .profile-info .location{font-size:13px;color:var(--muted)}
+    .edit-btn{padding:8px 20px;border:1.5px solid var(--blue);border-radius:20px;color:var(--blue);background:none;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+    .edit-btn:hover{background:var(--blue-light)}
+    .save-btn{padding:8px 20px;background:var(--blue);border:none;border-radius:20px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:none}
+    .save-btn:hover{background:var(--blue-dark)}
+    .cancel-btn{padding:8px 20px;border:1.5px solid var(--muted);border-radius:20px;color:var(--muted);background:none;font-size:14px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:none;margin-right:8px}
+    .edit-form{display:none;margin-top:20px;border-top:1px solid var(--border);padding-top:20px}
+    .edit-form.open{display:block}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:0}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+    .form-group input,.form-group textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:6px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s}
+    .form-group input:focus,.form-group textarea:focus{border-color:var(--blue)}
+    .form-group textarea{resize:vertical;min-height:80px}
+    .section-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px}
+    .section-title{font-size:18px;font-weight:700;margin-bottom:16px}
+    .info-row{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+    .info-row:last-child{border-bottom:none}
+    .info-label{color:var(--muted);min-width:130px;font-size:13px;font-weight:500}
+    .info-value{font-weight:500}
+    .badge{display:inline-block;padding:4px 12px;background:var(--blue-light);color:var(--blue);border-radius:20px;font-size:12px;font-weight:600;text-transform:capitalize}
+    .success-msg{background:#e8f5e9;border:1px solid #a5d6a7;color:#2e7d32;padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:14px;display:none}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="/dashboard/">Vs</a>
+  <div class="nav-items">
+    <a class="nav-item" href="/dashboard/"><span class="nav-icon">🏠</span>Home</a>
+    <a class="nav-item" href="/connections/"><span class="nav-icon">👥</span>Network</a>
+    <a class="nav-item" href="/jobs/"><span class="nav-icon">💼</span>Jobs</a>
+    <a class="nav-item" href="/courses/"><span class="nav-icon">📚</span>Learning</a>
+    <a class="nav-item" href="/projects/"><span class="nav-icon">💡</span>Projects</a>
+    <a class="nav-item active" href="/profile/"><span class="nav-icon">👤</span>Profile</a>
+    <button class="logout-btn" onclick="logout()"><span class="nav-icon">🚪</span>Logout</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div id="success-msg" class="success-msg">✅ Profile updated successfully!</div>
+
+  <div class="profile-cover"></div>
+  <div class="profile-card">
+    <div class="avatar-wrap">
+      <div class="profile-avatar" id="avatar-display" onclick="document.getElementById('avatar-input').click()">
+        <span id="avatar-initials">?</span>
+      </div>
+      <div class="avatar-edit" onclick="document.getElementById('avatar-input').click()">✏️</div>
+      <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar()"/>
+    </div>
+
+    <div class="profile-header">
+      <div class="profile-info">
+        <div class="name" id="display-name">Loading...</div>
+        <div class="bio" id="display-bio"></div>
+        <div class="location" id="display-location"></div>
+      </div>
+      <div style="display:flex;align-items:center">
+        <button class="cancel-btn" id="cancel-btn" onclick="cancelEdit()">Cancel</button>
+        <button class="save-btn" id="save-btn" onclick="saveProfile()">Save</button>
+        <button class="edit-btn" id="edit-btn" onclick="openEdit()">✏️ Edit Profile</button>
+      </div>
+    </div>
+
+    <div class="edit-form" id="edit-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="f-fullname" placeholder="Your full name"/>
+        </div>
+        <div class="form-group">
+          <label>Institution / College</label>
+          <input type="text" id="f-institution" placeholder="Your college or school"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="f-location" placeholder="City, Country"/>
+        </div>
+        <div class="form-group">
+          <label>Website</label>
+          <input type="url" id="f-website" placeholder="https://yourwebsite.com"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Bio / Headline</label>
+        <textarea id="f-bio" placeholder="Tell people about yourself..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-title">Account Info</div>
+    <div class="info-row"><span class="info-label">👤 Username</span><span class="info-value" id="info-username">—</span></div>
+    <div class="info-row"><span class="info-label">📧 Email</span><span class="info-value" id="info-email">—</span></div>
+    <div class="info-row"><span class="info-label">🎓 Role</span><span class="info-value"><span class="badge" id="info-role">—</span></span></div>
+    <div class="info-row"><span class="info-label">🏫 Institution</span><span class="info-value" id="info-institution">—</span></div>
+    <div class="info-row"><span class="info-label">🌐 Website</span><span class="info-value" id="info-website">—</span></div>
+  </div>
+</div>
+
+<script>
+  const API='/api';
+  const token=localStorage.getItem('access');
+  const username=localStorage.getItem('username')||'User';
+  if(!token) window.location.href='/';
+
+  const H={'Authorization':`Bearer ${token}`};
+  const HJ={...H,'Content-Type':'application/json'};
+
+  async function logout(){
+    try {
+      await fetch(`${API}/users/logout/`,{method:'POST',headers:H});
+    } catch(e) {
+      console.error('Logout error:', e);
+    }
+    localStorage.clear();
+    window.location.href='/';
+  }
+
+  async function loadProfile(){
+    try{
+      const res=await fetch(`${API}/users/me/profile/`,{headers:H});
+      const data=await res.json();
+
+      const initials=username[0].toUpperCase();
+      document.getElementById('avatar-initials').textContent=initials;
+      if(data.avatar){
+        document.getElementById('avatar-display').innerHTML=`<img src="${data.avatar}" alt="avatar"/>`;
+      }
+
+      document.getElementById('display-name').textContent=data.full_name||username;
+      document.getElementById('display-bio').textContent=data.bio||'No bio added yet';
+      document.getElementById('display-location').textContent=data.location?'📍 '+data.location:'';
+
+      document.getElementById('info-username').textContent=username;
+      document.getElementById('info-email').textContent=data.email||localStorage.getItem('email')||'—';
+      document.getElementById('info-role').textContent=localStorage.getItem('role')||'student';
+      document.getElementById('info-institution').textContent=data.institution||'—';
+      document.getElementById('info-website').textContent=data.website||'—';
+
+      document.getElementById('f-fullname').value=data.full_name||'';
+      document.getElementById('f-institution').value=data.institution||'';
+      document.getElementById('f-location').value=data.location||'';
+      document.getElementById('f-website').value=data.website||'';
+      document.getElementById('f-bio').value=data.bio||'';
+    }catch(e){console.error(e)}
+  }
+
+  function openEdit(){
+    document.getElementById('edit-form').classList.add('open');
+    document.getElementById('edit-btn').style.display='none';
+    document.getElementById('save-btn').style.display='inline-block';
+    document.getElementById('cancel-btn').style.display='inline-block';
+  }
+
+  function cancelEdit(){
+    document.getElementById('edit-form').classList.remove('open');
+    document.getElementById('edit-btn').style.display='inline-block';
+    document.getElementById('save-btn').style.display='none';
+    document.getElementById('cancel-btn').style.display='none';
+  }
+
+  async function saveProfile(){
+    const body={
+      full_name:document.getElementById('f-fullname').value.trim(),
+      institution:document.getElementById('f-institution').value.trim(),
+      location:document.getElementById('f-location').value.trim(),
+      website:document.getElementById('f-website').value.trim(),
+      bio:document.getElementById('f-bio').value.trim(),
+    };
+    try{
+      const res=await fetch(`${API}/users/me/profile/`,{method:'PATCH',headers:HJ,body:JSON.stringify(body)});
+      if(res.ok){
+        const msg=document.getElementById('success-msg');
+        msg.style.display='block';
+        setTimeout(()=>msg.style.display='none',3000);
+        cancelEdit();
+        loadProfile();
+      }
+    }catch(e){alert('Could not save. Is server running?');}
+  }
+
+  async function uploadAvatar(){
+    const file=document.getElementById('avatar-input').files[0];
+    if(!file)return;
+    const fd=new FormData();
+    fd.append('avatar',file);
+    try{
+      const res=await fetch(`${API}/users/me/profile/`,{method:'PATCH',headers:H,body:fd});
+      if(res.ok){
+        const data=await res.json();
+        if(data.avatar){
+          document.getElementById('avatar-display').innerHTML=`<img src="${data.avatar}" alt="avatar"/>`;
+        }
+      }
+    }catch(e){alert('Could not upload photo.');}
+  }
+
+  loadProfile();
+</script>
+</body>
+</html>
